@@ -80,3 +80,40 @@ Captura del archivo de configuracion sin el ; despues de root
 ![alt](img/26.png)
 Captura de las pruebas
 ![alt](img/27.png)
+Captura del reinicio del servicio nginx
+![alt](img/28.png)
+Captura de la correcion del error del archivo de configuracion y reinicio del servicio 
+![alt](img/29.png)
+![alt](img/30.png)
+Captura de los comandos para quitar los permisos de lectura de la hoja de estilos al resto de usuarios
+![alt](img/31.png)
+Captura del comando para restaurar los permisos
+![alt](img/32.png)
+Captura de los logs
+![alt](img/33.png)
+Captura de la configuracion de rotacion
+![alt](img/34.png)
+
+## Parte 8: reinicio de la máquina
+Captura de reinicio de la maquina
+![alt](img/35.png)
+Captura de la comprobacion de que el sitio sigue funcionando sin hacer nada
+![alt](img/36.png)
+**Responde: ¿qué es lo que hace que Nginx vuelva a arrancar?**
+El gestor de servicios systemd gracias a que el servicio está habilitado (enabled). Cuando instalaste el paquete en la Parte 2 (apt install nginx), el instalador de Ubuntu ejecutó automáticamente el equivalente a systemctl enable nginx. Esto crea un enlace simbólico en /etc/systemd/system/multi-user.target.wants/nginx.service que indica a systemd que debe lanzar el proceso maestro de Nginx cada vez que el sistema operativo alcanza el modo multiusuario durante el arranque.
+
+## Parte 9: comparar con los contenedores
+| Aspecto | Instalación nativa | Contenedor |
+| :--- | :--- | :--- |
+| Orden de instalación | sudo apt update && sudo apt install -y nginx | docker pull nginx |
+| Versión de Nginx instalada y quién decide cuál es | La versión empaquetada en los repositorios de Ubuntu; la decide el equipo mantenedor de la distribución. |  |
+| Arrancar, detener y recargar | | |
+| Arranque automático con el sistema | | |
+| Archivo de configuración del sitio | | |
+| Raíz de documentos | | |
+| Usuario de los procesos trabajadores | | |
+| Ubicación de los logs | | |
+| Cómo se abre el puerto | | |
+| Cómo se actualiza a una versión nueva | | |
+| Cómo se deja todo como estaba | | |
+
