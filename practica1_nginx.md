@@ -103,17 +103,16 @@ Captura de la comprobacion de que el sitio sigue funcionando sin hacer nada
 El gestor de servicios systemd gracias a que el servicio está habilitado (enabled). Cuando instalaste el paquete en la Parte 2 (apt install nginx), el instalador de Ubuntu ejecutó automáticamente el equivalente a systemctl enable nginx. Esto crea un enlace simbólico en /etc/systemd/system/multi-user.target.wants/nginx.service que indica a systemd que debe lanzar el proceso maestro de Nginx cada vez que el sistema operativo alcanza el modo multiusuario durante el arranque.
 
 ## Parte 9: comparar con los contenedores
-| Aspecto | Instalación nativa | Contenedor |
+| Aspecto | Instalación nativa | Contenedor (Docker) |
 | :--- | :--- | :--- |
-| Orden de instalación | sudo apt update && sudo apt install -y nginx | docker pull nginx |
-| Versión de Nginx instalada y quién decide cuál es | La versión empaquetada en los repositorios de Ubuntu; la decide el equipo mantenedor de la distribución. |  |
-| Arrancar, detener y recargar | | |
-| Arranque automático con el sistema | | |
-| Archivo de configuración del sitio | | |
-| Raíz de documentos | | |
-| Usuario de los procesos trabajadores | | |
-| Ubicación de los logs | | |
-| Cómo se abre el puerto | | |
-| Cómo se actualiza a una versión nueva | | |
-| Cómo se deja todo como estaba | | |
-
+| **Orden de instalación** | `sudo apt update && sudo apt install -y nginx` | `docker pull nginx` |
+| **Versión de Nginx instalada y quién decide cuál es** | La versión empaquetada en los repositorios de Ubuntu; la decide el equipo mantenedor de la distribución. | La versión de la etiqueta elegida la decides tú. |
+| **Arrancar, detener y recargar** | `sudo systemctl start nginx` `sudo systemctl stop nginx` `sudo systemctl reload nginx` | `docker start <contenedor>` `docker stop <contenedor>` `docker exec <contenedor> nginx -s reload` |
+| **Arranque automático con el sistema** | Lo gestiona `systemd` mediante el servicio habilitado. | Política de reinicio al crear el contenedor, junto con el servicio `docker` habilitado. |
+| **Archivo de configuración del sitio** | `/etc/nginx/sites-available/sitio` enlazado simbólicamente en `/etc/nginx/sites-enabled/sitio`. | `/etc/nginx/conf.d/default.conf`. |
+| **Raíz de documentos** | `/var/www/html/` (por defecto) o `/var/www/sitio/`. | `/usr/share/nginx/html/` |
+| **Usuario de los procesos trabajadores** | `www-data` | `nginx` |
+| **Ubicación de los logs** | Archivos en `/var/log/nginx/` , rotados por `logrotate`. | Salida estándar (`stdout` / `stderr`) del contenedor, consultables con `docker logs <contenedor>`. |
+| **Cómo se abre el puerto** | Añadiendo una regla explícita en el cortafuegos del sistema (`sudo ufw allow 'Nginx HTTP'`). | Publicando el puerto al arrancar el contenedor (`-p 8080:80`), que crea reglas en `iptables` saltándose UFW. |
+| **Cómo se actualiza a una versión nueva** | `sudo apt update && sudo apt upgrade nginx` (dentro de las versiones soportadas por esa edición de Ubuntu). | Descargando la nueva etiqueta (`docker pull nginx:<tag>`), borrando el contenedor viejo y creando uno nuevo con los mismos volúmenes. |
+| **Cómo se deja todo como estaba** | `sudo apt purge -y nginx && sudo apt autoremove -y`, borrando manualmente `/var/www/sitio` y la regla de UFW. | `docker rm -f <contenedor>` (y `docker rmi nginx` si se quiere borrar la imagen); el sistema anfitrión queda limpio. |
